@@ -199,7 +199,7 @@ class SearchSorter
             $sorted[$j + 1] = $key;
         }
 
-        // Return the sorted array and total iteration count.
+        //Return the sorted array and total iteration count.
         return [
             'sorted' => $sorted,
             'iterations' => $iterations

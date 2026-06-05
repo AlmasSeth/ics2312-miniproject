@@ -10,7 +10,7 @@ use RuntimeException;
 class ErrorHandler
 {
     /**
-     * Read and returnmm the contents of a file while handling missing or unreadable files safely.
+     * Read and return the contents of a file while handling missing or unreadable files safely.
      *
      * The implementation should check whether the file exists and is readable, then return
      * its contents as a string. If the file is missing or cannot be read, the method should

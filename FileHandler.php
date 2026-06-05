@@ -151,7 +151,7 @@ class FileHandler
             return false;
         }
 
-        // Close the handle and report success or failure clearly.
+        // Close the handle  and report success or failure clearly.
         fclose($handle);
         return true;
     }

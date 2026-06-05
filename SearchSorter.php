@@ -204,5 +204,5 @@ class SearchSorter
             'sorted' => $sorted,
             'iterations' => $iterations
         ];
-    }
+    } 
 }

@@ -131,7 +131,7 @@ class FormValidator
             $errors['age'] = $ageError;
         }
 
-        //Return an empty array when all validations pass, or the populated error map.
+        // Return an empty array when all validations pass, or the populated error map.
         return $errors;
     }
 }

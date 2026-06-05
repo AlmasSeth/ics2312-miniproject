@@ -88,7 +88,7 @@ class ErrorHandler
             throw new RuntimeException("Division by zero error: The divisor cannot be zero.");
         }
 
-        // Perform the division and return the result as a float.
+        //Perform the division and return the result as a float.
         return (float) ($dividend / $divisor);
     }
 }

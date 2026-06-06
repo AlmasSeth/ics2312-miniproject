@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App;
 
-use BadMethodCallException;
-
 class FileHandler
 {
     /**
@@ -23,27 +21,25 @@ class FileHandler
      */
     public function writeRecord(string $filePath, array $record): bool
     {
-        // Validate that the record is not empty.
         if (empty($record)) {
             return false;
         }
 
         // Open the file in write mode ('w') so an existing file is replaced.
         $handle = @fopen($filePath, 'w');
-        if ($handle === false) {
+        if (!$handle) {
             return false;
         }
 
         // Write the CSV header using the record keys.
         $headers = array_keys($record);
-        if (@fputcsv($handle, $headers) === false) {
+        if (fputcsv($handle, $headers) === false) {
             fclose($handle);
             return false;
         }
 
         // Write the record values in the same column order as the header.
-        $values = array_values($record);
-        if (@fputcsv($handle, $values) === false) {
+        if (fputcsv($handle, array_values($record)) === false) {
             fclose($handle);
             return false;
         }
@@ -68,34 +64,25 @@ class FileHandler
     public function readAllRecords(string $filePath): array
     {
         // Check whether the target file exists before attempting to open it.
-        // Return an empty array when the file is missing or contains no data.
-        if (!file_exists($filePath) || filesize($filePath) === 0) {
+        if (!file_exists($filePath) || !is_readable($filePath)) {
             return [];
         }
 
         $handle = @fopen($filePath, 'r');
-        if ($handle === false) {
+        if (!$handle) {
             return [];
         }
 
         // Read the first row as CSV headers with fgetcsv().
         $headers = fgetcsv($handle);
-        if ($headers === false || empty($headers)) {
+        if (!$headers) {
             fclose($handle);
             return [];
         }
 
         $records = [];
-
         // Read the remaining rows and combine each row with the headers.
         while (($row = fgetcsv($handle)) !== false) {
-            // Skip empty arrays or blank line artifacts
-            if ($row === [null] || empty($row)) {
-                continue;
-            }
-
-            // Ensure the columns match the header count exactly before combining 
-            // to prevent runtime mapping errors.
             if (count($headers) === count($row)) {
                 $records[] = array_combine($headers, $row);
             }
@@ -103,7 +90,6 @@ class FileHandler
 
         // Close the file handle in all normal execution paths.
         fclose($handle);
-
         return $records;
     }
 
@@ -127,32 +113,28 @@ class FileHandler
 
         // Detect whether the file exists and whether it is empty.
         $fileExists = file_exists($filePath);
-        $isEmpty = !$fileExists || filesize($filePath) === 0;
+        $fileEmpty = $fileExists ? (filesize($filePath) === 0) : true;
 
         // Open the file in append mode ('a') so new records are added at the end.
         $handle = @fopen($filePath, 'a');
-        if ($handle === false) {
+        if (!$handle) {
             return false;
         }
 
         // Write headers first if the file is new or empty.
-        if ($isEmpty) {
+        if ($fileEmpty) {
             $headers = array_keys($record);
-            if (@fputcsv($handle, $headers) === false) {
+            if (fputcsv($handle, $headers) === false) {
                 fclose($handle);
                 return false;
             }
         }
 
         // Append the record values in the same order as the header.
-        $values = array_values($record);
-        if (@fputcsv($handle, $values) === false) {
-            fclose($handle);
-            return false;
-        }
-
-        //Close the handle  and report success or failure clearly.
+        $status = fputcsv($handle, array_values($record));
+        
+        // Close the handle and report success or failure clearly.
         fclose($handle);
-        return true;
+        return $status !== false;
     }
 }

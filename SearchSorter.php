@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App;
 
+use BadMethodCallException;
+
 class SearchSorter
 {
     /**
@@ -25,9 +27,10 @@ class SearchSorter
             // Compare each value to the target using a consistent equality rule.
             if ($value == $target) {
                 // Return the matching index immediately when found.
-                return (int) $index;
+                return $index;
             }
         }
+
         // Return -1 after the loop if the target is not present.
         return -1;
     }
@@ -51,21 +54,24 @@ class SearchSorter
         $high = count($items) - 1;
 
         while ($low <= $high) {
-            // Compute the middle index and compare the middle value to the target.
-            $mid = intdiv($low + $high, 2);
+            // Compute the middle index safely.
+            $mid = $low + (int)(($high - $low) / 2);
             
+            // Compare the middle value to the target.
             if ($items[$mid] == $target) {
-                // Return the index when the target is found
+                // Return the index when the target is found.
                 return $mid;
-            } elseif ($items[$mid] < $target) {
-                // Narrow the search to the right half
+            }
+            
+            // Narrow the search to the left or right half as appropriate.
+            if ($items[$mid] < $target) {
                 $low = $mid + 1;
             } else {
-                // Narrow the search to the left half
                 $high = $mid - 1;
             }
         }
-        // Return -1 if the target is not found.
+
+        // Return -1 if not found.
         return -1;
     }
 
@@ -82,32 +88,30 @@ class SearchSorter
      */
     public function bubbleSort(array $items): array
     {
-        $n = count($items);
+        $sorted = $items;
+        $n = count($sorted);
         $iterations = 0;
-        
+
         // Repeat passes until the array is fully sorted.
         for ($i = 0; $i < $n - 1; $i++) {
-            $swapped = false;
             for ($j = 0; $j < $n - $i - 1; $j++) {
                 // Count each comparison iteration performed by the algorithm.
                 $iterations++;
                 
                 // Compare adjacent items and swap them when they are out of order.
-                if ($items[$j] > $items[$j + 1]) {
-                    $temp = $items[$j];
-                    $items[$j] = $items[$j + 1];
-                    $items[$j + 1] = $temp;
-                    $swapped = true;
+                if ($sorted[$j] > $sorted[$j + 1]) {
+                    $tmp = $sorted[$j];
+                    $sorted[$j] = $sorted[$j + 1];
+                    $sorted[$j + 1] = $tmp;
                 }
-            }
-            // Optimization check to exit early if no items were swapped in a complete pass.
-            if (!$swapped) {
-                break;
             }
         }
 
         // Return both the sorted array and the iteration count.
-        return ['sorted' => $items, 'iterations' => $iterations];
+        return [
+            'sorted' => $sorted,
+            'iterations' => $iterations
+        ];
     }
 
     /**
@@ -123,31 +127,37 @@ class SearchSorter
      */
     public function selectionSort(array $items): array
     {
-        $n = count($items);
+        $sorted = $items;
+        $n = count($sorted);
         $iterations = 0;
 
         for ($i = 0; $i < $n - 1; $i++) {
-            $minIndex = $i;
+            // For each position, treat the current index as the minimum.
+            $minIdx = $i;
             
-            // For each position, search the unsorted portion for the minimum value.
+            // Search the unsorted portion for the minimum value.
             for ($j = $i + 1; $j < $n; $j++) {
                 // Count each comparison iteration.
                 $iterations++;
-                if ($items[$j] < $items[$minIndex]) {
-                    $minIndex = $j;
+                
+                if ($sorted[$j] < $sorted[$minIdx]) {
+                    $minIdx = $j;
                 }
             }
             
             // Swap the minimum value into the current position when needed.
-            if ($minIndex !== $i) {
-                $temp = $items[$i];
-                $items[$i] = $items[$minIndex];
-                $items[$minIndex] = $temp;
+            if ($minIdx !== $i) {
+                $tmp = $sorted[$i];
+                $sorted[$i] = $sorted[$minIdx];
+                $sorted[$minIdx] = $tmp;
             }
         }
 
         // Return the sorted array and total iteration count.
-        return ['sorted' => $items, 'iterations' => $iterations];
+        return [
+            'sorted' => $sorted,
+            'iterations' => $iterations
+        ];
     }
 
     /**
@@ -163,12 +173,13 @@ class SearchSorter
      */
     public function insertionSort(array $items): array
     {
-        $n = count($items);
+        $sorted = $items;
+        $n = count($sorted);
         $iterations = 0;
 
-        // Start from the second element and treat earlier elements as the sorted portion.
+        // Start from the second element (index 1) and treat earlier elements as sorted.
         for ($i = 1; $i < $n; $i++) {
-            $key = $items[$i];
+            $key = $sorted[$i];
             $j = $i - 1;
 
             // Shift larger values to the right until the correct insertion point is found.
@@ -176,17 +187,22 @@ class SearchSorter
                 // Count each comparison iteration made while searching for the insertion point.
                 $iterations++;
                 
-                if ($items[$j] > $key) {
-                    $items[$j + 1] = $items[$j];
+                if ($sorted[$j] > $key) {
+                    $sorted[$j + 1] = $sorted[$j];
                     $j--;
                 } else {
+                    // Comparison evaluated to false, break the inner loop.
                     break;
                 }
             }
-            $items[$j + 1] = $key;
+            // Put the element into its correct place.
+            $sorted[$j + 1] = $key;
         }
 
         // Return the sorted array and total iteration count.
-        return ['sorted' => $items, 'iterations' => $iterations];
+        return [
+            'sorted' => $sorted,
+            'iterations' => $iterations
+        ];
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App;
 
+use BadMethodCallException;
+
 class FormValidator
 {
     /**
@@ -28,8 +30,9 @@ class FormValidator
         }
 
         // Reject names that contain digits or unsupported symbols.
-        if (!preg_match("/^[A-Za-z\s'-]+$/", $trimmedName)) {
-            return "Name contains invalid characters.";
+        // Matches the exact validation specifications required by the project.
+        if (!preg_match("/^[a-zA-Z\s'-]+$/", $trimmedName)) {
+            return "Name can only contain letters, spaces, apostrophes, and hyphens.";
         }
 
         // Return null when the name satisfies all rules.
@@ -52,9 +55,9 @@ class FormValidator
         $trimmedEmail = trim($email);
 
         // Use a dependable validation approach such as filter_var().
-        // Return an error message when the address is malformed.
         if (!filter_var($trimmedEmail, FILTER_VALIDATE_EMAIL)) {
-            return "The email format is invalid.";
+            // Return an error message when the address is malformed.
+            return "Invalid email address format.";
         }
 
         // Return null for valid email addresses.
@@ -75,12 +78,12 @@ class FormValidator
     {
         // Check whether the age is below the minimum allowed value of 18.
         if ($age < 18) {
-            return "Age must be between 18 and 100.";
+            return "Age must be at least 18.";
         }
 
         // Check whether the age is above the maximum allowed value of 100.
         if ($age > 100) {
-            return "Age must be between 18 and 100.";
+            return "Age cannot be greater than 100.";
         }
 
         // Return null if the age falls within the inclusive valid range.
@@ -103,29 +106,32 @@ class FormValidator
     {
         $errors = [];
 
-        // Extract the required fields from the input array safely.
+        // Extract the required fields from the input array safely, using defaults if keys are missing.
         $name = isset($input['name']) ? (string)$input['name'] : '';
         $email = isset($input['email']) ? (string)$input['email'] : '';
-        $age = isset($input['age']) ? (int)$input['age'] : 0;
+        
+        // If age is missing or non-numeric, default to 0 so it fails the age range check cleanly.
+        $age = isset($input['age']) && is_numeric($input['age']) ? (int)$input['age'] : 0;
 
-        // Call validateName(), validateEmail(), and validateAge().
-        // Add only the failing fields to the returned errors array.
+        // Call validateName() and add to errors if failing
         $nameError = $this->validateName($name);
         if ($nameError !== null) {
             $errors['name'] = $nameError;
         }
 
+        // Call validateEmail() and add to errors if failing
         $emailError = $this->validateEmail($email);
         if ($emailError !== null) {
             $errors['email'] = $emailError;
         }
 
+        // Call validateAge() and add to errors if failing
         $ageError = $this->validateAge($age);
         if ($ageError !== null) {
             $errors['age'] = $ageError;
         }
 
-        // Return an empty array when all validations pass.
+        // Return an empty array when all validations pass, or the populated error map.
         return $errors;
     }
 }
